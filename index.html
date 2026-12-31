@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>NOVA CRYPTO AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#0b1020;color:#eef2ff;font-family:Tahoma,Arial,sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:27px;color:#8da2ff}
+.sub{color:#aab4d0;margin-bottom:22px}
+.panel{background:#151d33;border:1px solid #293653;border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:18px;margin-top:0}
+.coin{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #293653}
+.price{font-weight:bold;direction:ltr}
+.up{color:#53d69a}
+.down{color:#ff8585}
+.muted{color:#9ba8c7;font-size:13px}
+button{border:0;border-radius:10px;padding:12px 18px;background:#6478ff;color:white;font-weight:bold;font-size:15px;margin-top:12px}
+.notice{line-height:2;color:#c5cee5;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>NOVA CRYPTO AI</h1>
+<div class="sub">دستیار هوشمند تحلیل بازار ارز دیجیتال</div>
+
+<section class="panel">
+<h2>قیمت لحظه‌ای بازار</h2>
+<div id="market" class="muted">در حال دریافت اطلاعات...</div>
+<button onclick="loadMarket()">به‌روزرسانی بازار</button>
+</section>
+
+<section class="panel">
+<h2>وضعیت ایجنت</h2>
+<p class="notice">
+نسخه آزمایشی NOVA فعال است.
+در این مرحله فقط اطلاعات عمومی بازار را دریافت می‌کنیم.
+هیچ خریدوفروش واقعی انجام نمی‌شود.
+</p>
+<div id="updated" class="muted">منتظر دریافت اطلاعات</div>
+</section>
+
+<section class="panel">
+<h2>برنامه توسعه</h2>
+<p class="notice">
+۱. نمایش قیمت بیت‌کوین و اتریوم<br>
+۲. تحلیل روند بازار<br>
+۳. معاملات آزمایشی با پول فرضی<br>
+۴. مدیریت ریسک و بررسی عملکرد<br>
+۵. اتصال واقعی فقط با اجازه صریح کاربر
+</p>
+</section>
+</main>
+
+<script>
+async function loadMarket(){
+const box=document.getElementById("market");
+box.textContent="در حال دریافت اطلاعات بازار...";
+try{
+const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum&price_change_percentage=24h";
+const response=await fetch(url);
+if(!response.ok)throw new Error("Market unavailable");
+const data=await response.json();
+box.innerHTML=data.map(c=>`
+<div class="coin">
+<div>
+<b>${c.name}</b>
+<div class="muted">تغییر ۲۴ ساعت</div>
+</div>
+<div style="text-align:left">
+<div class="price">$${Number(c.current_price).toLocaleString("en-US")}</div>
+<div class="${c.price_change_percentage_24h>=0?"up":"down"}">${Number(c.price_change_percentage_24h).toFixed(2)}%</div>
+</div>
+</div>`).join("");
+document.getElementById("updated").textContent="آخرین به‌روزرسانی: "+new Date().toLocaleString();
+}catch(error){
+box.textContent="دریافت اطلاعات ناموفق بود. دوباره تلاش کن.";
+}
+}
+loadMarket();
+</script>
+</body>
+</html>
