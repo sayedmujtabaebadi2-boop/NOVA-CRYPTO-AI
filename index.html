@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -22,6 +21,7 @@ h2{font-size:18px}
 .metric strong{direction:ltr;display:block}
 input{width:100%;padding:12px;border-radius:9px;border:1px solid #354568;background:#0b1020;color:white;font-size:15px;margin:8px 0}
 button{border:0;border-radius:9px;padding:11px 15px;background:#6478ff;color:white;font-weight:bold;margin:5px;cursor:pointer}
+button:disabled{opacity:.5}
 .buy{background:#16885b}
 .sell{background:#b94a55}
 .coin{padding:12px 0;border-bottom:1px solid #293653}
@@ -32,13 +32,14 @@ table{width:100%;border-collapse:collapse;font-size:12px;min-width:450px}
 td,th{padding:10px 5px;border-bottom:1px solid #293653;text-align:right}
 .tablewrap{overflow-x:auto}
 .tag{display:inline-block;padding:4px 8px;border-radius:7px;background:#26375a;font-size:11px}
+.signal{font-size:25px;font-weight:bold;margin:12px 0}
 </style>
 </head>
 <body>
 <main>
 
 <h1>NOVA CRYPTO AI</h1>
-<div class="sub">دستیار هوشمند تحلیل، معاملات آزمایشی و آربیتراژ</div>
+<div class="sub">دستیار تحلیل بازار، معاملات آزمایشی و آربیتراژ رمزارز</div>
 
 <section class="panel">
 <h2>وضعیت بازار</h2>
@@ -50,68 +51,57 @@ td,th{padding:10px 5px;border-bottom:1px solid #293653;text-align:right}
 </section>
 
 <section class="panel">
-<h2>کیف پول‌های آزمایشی</h2>
-<p class="notice">حساب قبلی حفظ شده است. موجودی USD همان موجودی نقدی حساب قبلی است.</p>
+<h2>کیف پول آزمایشی</h2>
+<p class="notice">این کیف پول فقط برای تمرین و شبیه‌سازی است. موجودی اولیه ۱۰۰ دلار است.</p>
 <div class="row">
-<div class="metric">
-<small>کیف پول USD</small>
-<strong id="cash">$100</strong>
+<div class="metric"><small>موجودی USD</small><strong id="cash">$100</strong></div>
+<div class="metric"><small>موجودی USDT</small><strong id="usdt">0 USDT</strong></div>
+<div class="metric"><small>ارزش رمزارزها</small><strong id="holdings">$0</strong></div>
+<div class="metric"><small>ارزش کل حساب</small><strong id="total">$100</strong></div>
+<div class="metric"><small>سود و زیان</small><strong id="profit">$0</strong></div>
 </div>
-<div class="metric">
-<small>کیف پول USDT</small>
-<strong id="usdt">0 USDT</strong>
-</div>
-<div class="metric">
-<small>ارزش دارایی‌های رمزارزی</small>
-<strong id="holdings">$0</strong>
-</div>
-<div class="metric">
-<small>ارزش کل حساب</small>
-<strong id="total">$100</strong>
-</div>
-<div class="metric">
-<small>سود و زیان کل</small>
-<strong id="profit">$0</strong>
-</div>
-</div>
-<div class="notice">USDT این حساب آزمایشی است و موجودی واقعی تتر نیست.</div>
+<p class="notice">USDT این حساب آزمایشی است و تتر واقعی نیست.</p>
 <button onclick="resetAccount()">شروع دوباره حساب آزمایشی</button>
 </section>
 
 <section class="panel">
+<h2>تحلیل تکنیکال NOVA</h2>
+<p class="notice">تحلیل روند با EMA 9، EMA 21، EMA 50 و RSI در تایم‌فریم یک‌ساعته و چهارساعته.</p>
+<div class="notice">ارز انتخاب‌شده: <strong id="analysisSymbol">BTCUSDT</strong></div>
+<button id="analyzeButton" onclick="analyzeSignal()">شروع تحلیل تکنیکال</button>
+<div id="analysisResult" class="notice">برای دریافت تحلیل، دکمه را بزن.</div>
+</section>
+
+<section class="panel">
 <h2>مقایسه قیمت صرافی‌ها</h2>
-<p class="notice">
-قیمت‌ها از API عمومی صرافی‌ها دریافت می‌شوند. مقایسه فقط برای ارزهایی انجام می‌شود که در چند صرافی قیمت قابل دریافت داشته باشند.
-</p>
-<button onclick="loadArbitrage()">اسکن دوباره اختلاف قیمت</button>
+<p class="notice">قیمت‌های عمومی Binance، Coinbase و Kraken برای بررسی اختلاف قیمت دریافت می‌شوند.</p>
+<button onclick="loadArbitrage()">اسکن اختلاف قیمت</button>
 <div id="arbStatus" class="muted">در انتظار اسکن...</div>
 <div class="tablewrap" id="arbTable"></div>
 </section>
 
 <section class="panel">
 <h2>محاسبه سود آربیتراژ</h2>
-<p class="notice">
-کارمزد خرید و فروش و هزینه انتقال در این محاسبه تخمینی است. هزینه انتقال باید پیش از معامله واقعی از صرافی بررسی شود.
-</p>
-<label>سرمایه فرضی برای بررسی (USD)</label>
+<p class="notice">هزینه‌های معامله و انتقال تخمینی هستند. سود محاسبه‌شده تضمین‌شده نیست.</p>
+<label>سرمایه فرضی (USD)</label>
 <input id="arbAmount" type="number" min="1" value="20">
 <label>کارمزد هر سمت معامله (درصد)</label>
 <input id="arbFee" type="number" min="0" max="10" step="0.01" value="0.1">
-<label>هزینه انتقال تخمینی (درصد)</label>
+<label>هزینه انتقال (درصد)</label>
 <input id="transferFee" type="number" min="0" max="20" step="0.01" value="0.2">
-<div id="arbDetails" class="notice">ابتدا اسکن قیمت‌ها را انجام بده.</div>
-<button class="buy" onclick="simulateArbitrage()">ثبت سود آربیتراژ آزمایشی</button>
+<div id="arbDetails" class="notice">ابتدا یک فرصت از جدول انتخاب کن.</div>
+<button class="buy" onclick="simulateArbitrage()">ثبت آربیتراژ آزمایشی</button>
 <div id="arbMessage" class="notice"></div>
 </section>
 
 <section class="panel">
-<h2>تاریخچه آربیتراژ آزمایشی</h2>
+<h2>تاریخچه آربیتراژ</h2>
 <div class="tablewrap" id="arbHistory">هنوز معامله‌ای ثبت نشده است.</div>
 </section>
 
 <section class="panel">
 <h2>۵۰ ارز برتر بایننس</h2>
-<input id="search" placeholder="جست‌وجوی ارز، مانند BTC یا ETH" oninput="renderCoins()">
+<input id="search" placeholder="جست‌وجوی ارز مانند BTC یا ETH" oninput="renderCoins()">
 <div id="coins" class="muted">در حال دریافت...</div>
 </section>
 
@@ -125,7 +115,7 @@ td,th{padding:10px 5px;border-bottom:1px solid #293653;text-align:right}
 <button class="buy" onclick="trade('buy')">خرید آزمایشی</button>
 <button class="sell" onclick="trade('sell')">فروش آزمایشی</button>
 </div>
-<div id="message" class="notice">برای شروع، یک ارز را از فهرست انتخاب کن.</div>
+<div id="message" class="notice">برای شروع یک ارز را انتخاب کن.</div>
 </section>
 
 <section class="panel">
@@ -134,27 +124,29 @@ td,th{padding:10px 5px;border-bottom:1px solid #293653;text-align:right}
 </section>
 
 <section class="panel">
-<h2>تاریخچه معاملات عادی</h2>
+<h2>تاریخچه معاملات</h2>
 <div class="tablewrap" id="history">هنوز معامله‌ای ثبت نشده است.</div>
 </section>
 
 <section class="panel">
-<h2>نکات مهم امنیتی</h2>
+<h2>نکات امنیتی</h2>
 <p class="notice">
 ۱. این نسخه فقط شبیه‌ساز است و معامله واقعی انجام نمی‌دهد.<br>
-۲. قیمت‌های صرافی‌ها ممکن است با تأخیر یا خطای اتصال دریافت شوند.<br>
-۳. اختلاف قیمت به‌تنهایی به معنی سود نیست؛ نقدشوندگی، اختلاف خرید و فروش، محدودیت برداشت و هزینه شبکه مهم هستند.<br>
-۴. هیچ کلید API، رمز عبور یا عبارت بازیابی کیف پول را در این صفحه وارد نکن.<br>
-۵. انتقال واقعی ارز و برداشت در این نسخه غیرفعال است.
+۲. قیمت‌ها ممکن است با تأخیر یا خطای اتصال دریافت شوند.<br>
+۳. اختلاف قیمت به‌تنهایی به معنی سود نیست.<br>
+۴. هیچ کلید API، رمز عبور یا عبارت بازیابی کیف پول را وارد نکن.<br>
+۵. سیگنال‌های BUY و SELL توصیه قطعی خریدوفروش نیستند.
 </p>
 </section>
 
 </main>
 
 <script>
+"use strict";
+
 const API="https://data-api.binance.vision/api/v3";
-const FEE=0.001;
 const START=100;
+const TRADE_FEE=0.001;
 
 let allCoins=[];
 let selectedSymbol="BTCUSDT";
@@ -176,7 +168,7 @@ function loadAccount(){
   const saved=localStorage.getItem("novaPaperAccount");
   if(saved){
    const p=JSON.parse(saved);
-   if(typeof p.cash==="number" && p.assets && Array.isArray(p.history)){
+   if(typeof p.cash==="number"&&p.assets&&Array.isArray(p.history)){
     if(typeof p.usdt!=="number")p.usdt=0;
     if(!Array.isArray(p.arbHistory))p.arbHistory=[];
     return p;
@@ -208,7 +200,8 @@ function currentPrice(symbol){
 }
 
 async function loadMarket(){
- document.getElementById("status").textContent="در حال دریافت بازار...";
+ const status=document.getElementById("status");
+ status.textContent="در حال دریافت اطلاعات بازار...";
  try{
   const [info,tickers]=await Promise.all([
    api(API+"/exchangeInfo"),
@@ -218,9 +211,7 @@ async function loadMarket(){
   const prices=new Map(tickers.map(t=>[t.symbol,t]));
 
   allCoins=info.symbols
-   .filter(s=>s.status==="TRADING" &&
-    s.quoteAsset==="USDT" &&
-    s.isSpotTradingAllowed!==false)
+   .filter(s=>s.status==="TRADING"&&s.quoteAsset==="USDT"&&s.isSpotTradingAllowed!==false)
    .map(s=>{
     const t=prices.get(s.symbol);
     if(!t)return null;
@@ -232,21 +223,17 @@ async function loadMarket(){
      volume:Number(t.quoteVolume)
     };
    })
-   .filter(c=>c && c.price>0)
+   .filter(c=>c&&c.price>0)
    .sort((a,b)=>b.volume-a.volume);
 
-  document.getElementById("status").textContent=
-   "دریافت موفق: "+allCoins.length+" جفت‌ارز فعال USDT در بایننس";
-
-  document.getElementById("updated").textContent=
-   new Date().toLocaleTimeString();
+  status.textContent="دریافت موفق: "+allCoins.length+" جفت‌ارز فعال USDT";
+  document.getElementById("updated").textContent=new Date().toLocaleTimeString();
 
   renderCoins();
   updateSelected();
   renderAccount();
  }catch(e){
-  document.getElementById("status").innerHTML=
-   '<span class="error">دریافت بازار ناموفق بود. اتصال اینترنت را بررسی کن.</span>';
+  status.innerHTML='<span class="error">دریافت بازار ناموفق بود. اتصال اینترنت را بررسی کن.</span>';
  }
 }
 
@@ -269,7 +256,7 @@ function renderCoins(){
      <div class="${c.change>=0?'up':'down'}">${c.change.toFixed(2)}%</div>
     </div>
    </div>
-   <button onclick="selectCoin('${c.symbol}')">انتخاب برای معامله</button>
+   <button onclick="selectCoin('${c.symbol}')">انتخاب ارز</button>
   </div>
  `).join("");
 }
@@ -277,11 +264,14 @@ function renderCoins(){
 function selectCoin(symbol){
  selectedSymbol=symbol;
  updateSelected();
+ document.getElementById("analysisSymbol").textContent=symbol;
+ document.getElementById("analysisResult").textContent="برای ارز جدید دوباره تحلیل را اجرا کن.";
  document.getElementById("message").textContent="ارز "+symbol+" انتخاب شد.";
 }
 
 function updateSelected(){
  document.getElementById("selected").textContent=selectedSymbol;
+ document.getElementById("analysisSymbol").textContent=selectedSymbol;
  const p=currentPrice(selectedSymbol);
  document.getElementById("tradePrice").textContent=p?money(p):"قیمت موجود نیست";
 }
@@ -301,7 +291,7 @@ function trade(type){
  }
 
  const value=price*quantity;
- const fee=value*FEE;
+ const fee=value*TRADE_FEE;
 
  if(type==="buy"){
   const cost=value+fee;
@@ -334,7 +324,7 @@ function trade(type){
  account.history=account.history.slice(0,100);
  saveAccount();
  renderAccount();
- message.innerHTML='<span class="good">معامله آزمایشی با موفقیت ثبت شد.</span>';
+ message.innerHTML='<span class="good">معامله آزمایشی ثبت شد.</span>';
  document.getElementById("quantity").value="";
 }
 
@@ -382,42 +372,171 @@ function renderAccount(){
 }
 
 function resetAccount(){
- if(!confirm("تمام معاملات و کیف پول‌های آزمایشی پاک شود؟"))return;
+ if(!confirm("تمام معاملات و موجودی آزمایشی پاک شود؟"))return;
  account=newAccount();
  saveAccount();
  renderAccount();
  document.getElementById("message").textContent="حساب آزمایشی از نو آغاز شد.";
 }
 
-/* دریافت قیمت از سه صرافی مستقل */
+/* تحلیل تکنیکال */
+
+function ema(values,period){
+ if(values.length<period)return null;
+ const k=2/(period+1);
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++){
+  value=values[i]*k+value*(1-k);
+ }
+ return value;
+}
+
+function rsi(values,period=14){
+ if(values.length<=period)return null;
+ let gains=0,losses=0;
+ for(let i=values.length-period-1;i<values.length-1;i++){
+  const change=values[i+1]-values[i];
+  if(change>0)gains+=change;
+  else losses-=change;
+ }
+ const avgGain=gains/period;
+ const avgLoss=losses/period;
+ if(avgLoss===0)return 100;
+ return 100-(100/(1+avgGain/avgLoss));
+}
+
+async function getCandles(symbol,interval){
+ const url=API+"/klines?symbol="+encodeURIComponent(symbol)+
+  "&interval="+interval+"&limit=100";
+ const data=await api(url);
+ return data.slice(0,-1).map(x=>Number(x[4]));
+}
+
+async function analyzeSignal(){
+ const button=document.getElementById("analyzeButton");
+ const box=document.getElementById("analysisResult");
+ button.disabled=true;
+ box.textContent="در حال دریافت کندل‌ها و تحلیل بازار...";
+
+ try{
+  const symbol=selectedSymbol;
+  const [oneHour,fourHour]=await Promise.all([
+   getCandles(symbol,"1h"),
+   getCandles(symbol,"4h")
+  ]);
+
+  if(oneHour.length<55||fourHour.length<55)
+   throw new Error("داده کافی برای تحلیل وجود ندارد.");
+
+  const price=oneHour[oneHour.length-1];
+  const e9=ema(oneHour,9);
+  const e21=ema(oneHour,21);
+  const e50=ema(oneHour,50);
+  const e9four=ema(fourHour,9);
+  const e21four=ema(fourHour,21);
+  const strength=rsi(oneHour);
+
+  let score=0;
+  let reasons=[];
+
+  if(e9>e21){
+   score++;
+   reasons.push("EMA 9 بالاتر از EMA 21 است؛ روند کوتاه‌مدت مثبت است.");
+  }else{
+   score--;
+   reasons.push("EMA 9 پایین‌تر از EMA 21 است؛ روند کوتاه‌مدت منفی است.");
+  }
+
+  if(price>e50){
+   score++;
+   reasons.push("قیمت بالاتر از EMA 50 قرار دارد.");
+  }else{
+   score--;
+   reasons.push("قیمت پایین‌تر از EMA 50 قرار دارد.");
+  }
+
+  if(e9four>e21four){
+   score++;
+   reasons.push("روند چهارساعته صعودی است.");
+  }else{
+   score--;
+   reasons.push("روند چهارساعته نزولی است.");
+  }
+
+  if(strength>=50&&strength<=70){
+   score++;
+   reasons.push("RSI در محدوده نسبتاً مثبت است.");
+  }else if(strength<40){
+   score--;
+   reasons.push("RSI ضعیف است و فشار فروش دیده می‌شود.");
+  }else if(strength>70){
+   score--;
+   reasons.push("RSI بالاتر از ۷۰ است؛ احتمال اشباع خرید وجود دارد.");
+  }else{
+   reasons.push("RSI هنوز قدرت صعودی روشنی نشان نمی‌دهد.");
+  }
+
+  let signal="HOLD";
+  let color="#f4c66a";
+  let meaning="شرایط بازار برای جهت‌گیری روشن کافی نیست.";
+
+  if(score>=3){
+   signal="BUY";
+   color="#53d69a";
+   meaning="نشانه‌های صعودی بیشتری در شاخص‌های بررسی‌شده دیده می‌شود.";
+  }else if(score<=-3){
+   signal="SELL";
+   color="#ff8585";
+   meaning="نشانه‌های نزولی بیشتری در شاخص‌های بررسی‌شده دیده می‌شود.";
+  }
+
+  box.innerHTML=`
+   <div class="signal" style="color:${color}">${signal}</div>
+   <p>${meaning}</p>
+   <p>ارز: <b>${symbol}</b></p>
+   <p>قیمت آخرین کندل بسته‌شده: <b>${money(price)}</b></p>
+   <p>RSI 14: <b>${strength.toFixed(2)}</b></p>
+   <p>EMA 9: <b>${money(e9)}</b></p>
+   <p>EMA 21: <b>${money(e21)}</b></p>
+   <p>EMA 50: <b>${money(e50)}</b></p>
+   <p>امتیاز هم‌جهتی: <b>${score} از ۴</b></p>
+   <hr>
+   ${reasons.map(x=>"<p>• "+x+"</p>").join("")}
+   <p class="small">این تحلیل قاعده‌محور است، نه هوش مصنوعی پیش‌بینی‌کننده. امتیازها احتمال موفقیت معامله نیستند و سیگنال تضمین سود نمی‌دهد.</p>
+   <p class="small">زمان تحلیل: ${new Date().toLocaleString()}</p>
+  `;
+ }catch(e){
+  box.innerHTML='<span class="error">'+e.message+' اتصال اینترنت را بررسی کن و دوباره امتحان کن.</span>';
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* مقایسه قیمت صرافی‌ها */
+
 async function getExchangePrices(asset){
- const jobs=[];
-
  const binanceSymbol=asset+"USDT";
- const binance=async()=>{
-  const d=await api("https://data-api.binance.vision/api/v3/ticker/price?symbol="+binanceSymbol);
-  return {exchange:"Binance",price:Number(d.price),currency:"USDT"};
- };
+ const jobs=[
+  async()=>{
+   const d=await api("https://data-api.binance.vision/api/v3/ticker/price?symbol="+binanceSymbol);
+   return {exchange:"Binance",price:Number(d.price),currency:"USDT"};
+  },
+  async()=>{
+   const d=await api("https://api.coinbase.com/v2/prices/"+asset+"-USD/spot");
+   return {exchange:"Coinbase",price:Number(d.data.amount),currency:"USD"};
+  },
+  async()=>{
+   const pairs={BTC:"XBTUSD",ETH:"ETHUSD",SOL:"SOLUSD",XRP:"XRPUSD"};
+   const d=await api("https://api.kraken.com/0/public/Ticker?pair="+pairs[asset]);
+   if(d.error&&d.error.length)throw new Error("Kraken error");
+   const key=Object.keys(d.result)[0];
+   return {exchange:"Kraken",price:Number(d.result[key].c[0]),currency:"USD"};
+  }
+ ];
 
- const coinbase=async()=>{
-  const d=await api("https://api.coinbase.com/v2/prices/"+asset+"-USD/spot");
-  return {exchange:"Coinbase",price:Number(d.data.amount),currency:"USD"};
- };
-
- const krakenPair={BTC:"XBTUSD",ETH:"ETHUSD",SOL:"SOLUSD",XRP:"XRPUSD"};
- const kraken=async()=>{
-  const pair=krakenPair[asset];
-  const d=await api("https://api.kraken.com/0/public/Ticker?pair="+pair);
-  if(d.error && d.error.length)throw new Error("Kraken error");
-  const key=Object.keys(d.result)[0];
-  return {exchange:"Kraken",price:Number(d.result[key].c[0]),currency:"USD"};
- };
-
- const functions=[binance,coinbase,kraken];
- const results=await Promise.allSettled(functions.map(fn=>fn()));
-
+ const results=await Promise.allSettled(jobs.map(fn=>fn()));
  return results
-  .filter(x=>x.status==="fulfilled" && x.value.price>0)
+  .filter(x=>x.status==="fulfilled"&&x.value.price>0)
   .map(x=>x.value);
 }
 
@@ -428,19 +547,16 @@ async function loadArbitrage(){
  table.innerHTML="";
  opportunities=[];
  selectedOpportunity=null;
+ document.getElementById("arbDetails").textContent="ابتدا یک فرصت از جدول انتخاب کن.";
 
  const assets=["BTC","ETH","SOL","XRP"];
-
- const results=await Promise.all(
-  assets.map(async asset=>{
-   try{
-    const prices=await getExchangePrices(asset);
-    return {asset,prices};
-   }catch(e){
-    return {asset,prices:[]};
-   }
-  })
- );
+ const results=await Promise.all(assets.map(async asset=>{
+  try{
+   return {asset,prices:await getExchangePrices(asset)};
+  }catch(e){
+   return {asset,prices:[]};
+  }
+ }));
 
  let rows=[];
 
@@ -451,16 +567,9 @@ async function loadArbitrage(){
   const sorted=[...prices].sort((a,b)=>a.price-b.price);
   const low=sorted[0];
   const high=sorted[sorted.length-1];
-
   const spread=(high.price-low.price)/low.price*100;
 
-  const opp={
-   asset:item.asset,
-   buy:low,
-   sell:high,
-   spread
-  };
-  opportunities.push(opp);
+  opportunities.push({asset:item.asset,buy:low,sell:high,spread});
 
   rows.push(`<tr>
    <td>${item.asset}</td>
@@ -477,7 +586,7 @@ async function loadArbitrage(){
   return;
  }
 
- status.innerHTML='<span class="good">اسکن انجام شد؛ '+rows.length+' ارز با قیمت قابل مقایسه پیدا شد.</span>';
+ status.innerHTML='<span class="good">اسکن انجام شد؛ '+rows.length+' ارز قابل مقایسه پیدا شد.</span>';
  table.innerHTML=`<table>
  <tr><th>ارز</th><th>ارزان‌ترین</th><th>گران‌ترین</th><th>اختلاف خام</th><th>عملیات</th></tr>
  ${rows.join("")}</table>`;
@@ -488,6 +597,19 @@ function chooseOpportunity(asset){
  calculateArbitrage();
 }
 
+function getArbValues(){
+ const amount=Number(document.getElementById("arbAmount").value);
+ const fee=Number(document.getElementById("arbFee").value)/100;
+ const transfer=Number(document.getElementById("transferFee").value)/100;
+
+ if(!Number.isFinite(amount)||amount<=0||
+    !Number.isFinite(fee)||fee<0||fee>=1||
+    !Number.isFinite(transfer)||transfer<0){
+  throw new Error("مقادیر سرمایه و هزینه را بررسی کن.");
+ }
+ return {amount,fee,transfer};
+}
+
 function calculateArbitrage(){
  const box=document.getElementById("arbDetails");
  if(!selectedOpportunity){
@@ -495,120 +617,11 @@ function calculateArbitrage(){
   return;
  }
 
- const amount=Number(document.getElementById("arbAmount").value);
- const fee=Number(document.getElementById("arbFee").value)/100;
- const transfer=Number(document.getElementById("transferFee").value)/100;
-
- if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(fee)||fee<0||
-    !Number.isFinite(transfer)||transfer<0){
-  box.innerHTML='<span class="error">مقادیر هزینه و سرمایه را بررسی کن.</span>';
-  return;
- }
-
- const o=selectedOpportunity;
- const quantity=amount/o.buy.price;
- const buyCost=amount*(1+fee);
- const sellRevenue=quantity*o.sell.price*(1-fee);
- const transferCost=amount*transfer;
- const net=sellRevenue-buyCost-transferCost;
- const netPercent=net/amount*100;
-
- box.innerHTML=`
- <strong>${o.asset}</strong><br>
- خرید فرضی در ${o.buy.exchange}: ${money(o.buy.price)}<br>
- فروش فرضی در ${o.sell.exchange}: ${money(o.sell.price)}<br>
- اختلاف قیمت خام: ${o.spread.toFixed(3)}%<br>
- هزینه خرید: ${money(amount*fee)}<br>
- هزینه فروش: ${money(sellRevenue*fee/(1-fee))}<br>
- هزینه انتقال تخمینی: ${money(transferCost)}<br>
- <strong class="${net>0?'good':'error'}">سود خالص تخمینی: ${money(net)} (${netPercent.toFixed(3)}%)</strong><br>
- <span class="small">این محاسبه بر اساس قیمت لحظه دریافت‌شده است؛ لغزش قیمت، اختلاف خرید و فروش و محدودیت انتقال ممکن است نتیجه را تغییر دهد.</span>`;
-}
-
-function simulateArbitrage(){
- const msg=document.getElementById("arbMessage");
- if(!selectedOpportunity){
-  msg.innerHTML='<span class="error">ابتدا یک فرصت را از جدول انتخاب کن.</span>';
-  return;
- }
-
- const amount=Number(document.getElementById("arbAmount").value);
- const fee=Number(document.getElementById("arbFee").value)/100;
- const transfer=Number(document.getElementById("transferFee").value)/100;
- const o=selectedOpportunity;
-
- if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(fee)||fee<0||
-    !Number.isFinite(transfer)||transfer<0){
-  msg.innerHTML='<span class="error">مقادیر واردشده معتبر نیستند.</span>';
-  return;
- }
- if(amount>account.cash){
-  msg.innerHTML='<span class="error">موجودی USD برای این شبیه‌سازی کافی نیست.</span>';
-  return;
- }
-
- const quantity=amount/o.buy.price;
- const sellRevenue=quantity*o.sell.price*(1-fee);
- const buyCost=amount*(1+fee);
- const transferCost=amount*transfer;
- const net=sellRevenue-buyCost-transferCost;
-
- if(net<=0){
-  msg.innerHTML='<span class="error">پس از هزینه‌ها سودی باقی نمی‌ماند؛ معامله ثبت نشد.</span>';
-  return;
- }
-
- if(!confirm("ثبت شبیه‌سازی آربیتراژ؟ سود تخمینی "+money(net)+" است. این معامله واقعی نیست."))return;
-
- // سرمایه اصلی به کیف پول USD برمی‌گردد؛ سود فرضی به کیف پول USDT می‌رود.
- account.cash-=amount;
- account.cash+=amount;
- account.usdt+=net;
-
- account.arbHistory.unshift({
-  asset:o.asset,
-  buyExchange:o.buy.exchange,
-  sellExchange:o.sell.exchange,
-  buyPrice:o.buy.price,
-  sellPrice:o.sell.price,
-  amount,
-  profit:net,
-  time:new Date().toLocaleString()
- });
-
- account.arbHistory=account.arbHistory.slice(0,100);
- saveAccount();
- renderAccount();
-
- msg.innerHTML='<span class="good">سود فرضی '+money(net)+' به کیف پول USDT اضافه شد.</span>';
-}
-
-function renderArbHistory(){
- const box=document.getElementById("arbHistory");
- if(!account.arbHistory.length){
-  box.textContent="هنوز معامله‌ای ثبت نشده است.";
-  return;
- }
-
- box.innerHTML=`<table>
- <tr><th>ارز</th><th>خرید از</th><th>فروش در</th><th>سرمایه</th><th>سود USDT</th></tr>
- ${account.arbHistory.map(h=>`<tr>
- <td>${h.asset}</td><td>${h.buyExchange}</td><td>${h.sellExchange}</td>
- <td>${money(h.amount)}</td><td class="good">${money(h.profit)}</td>
- </tr>`).join("")}</table>`;
-}
-
-document.getElementById("arbAmount").addEventListener("input",calculateArbitrage);
-document.getElementById("arbFee").addEventListener("input",calculateArbitrage);
-document.getElementById("transferFee").addEventListener("input",calculateArbitrage);
-
-loadMarket();
-loadArbitrage();
-
-setInterval(()=>{
- loadMarket();
- loadArbitrage();
-},60000);
-</script>
-</body>
-</html>
+ try{
+  const {amount,fee,transfer}=getArbValues();
+  const o=selectedOpportunity;
+  const quantity=amount/o.buy.price;
+  const buyCost=amount*(1+fee);
+  const sellRevenue=quantity*o.sell.price*(1-fee);
+  const transferCost=amount*transfer;
+  const net=sellRevenue-buy
