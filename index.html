@@ -58,7 +58,37 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <p class="note" id="updated">در انتظار دریافت اطلاعات بازار...</p>
 <button onclick="refreshAll()">🔄 به‌روزرسانی بازار</button>
 </section>
+<!-- NOVA LIVE PRICE CHART -->
+<section>
+<h2>📉 نمودار زنده بازار</h2>
 
+<div class="row">
+<select id="chartCoin">
+<option value="BTCUSDT">Bitcoin (BTC)</option>
+<option value="ETHUSDT">Ethereum (ETH)</option>
+<option value="SOLUSDT">Solana (SOL)</option>
+<option value="BNBUSDT">BNB</option>
+<option value="XRPUSDT">XRP</option>
+<option value="DOGEUSDT">DOGE</option>
+<option value="ADAUSDT">ADA</option>
+</select>
+
+<select id="chartInterval">
+<option value="15m">۱۵ دقیقه</option>
+<option value="1h" selected>۱ ساعت</option>
+<option value="4h">۴ ساعت</option>
+<option value="1d">۱ روز</option>
+</select>
+</div>
+
+<button onclick="loadChart()">📊 نمایش نمودار</button>
+
+<p id="chartStatus" class="note">در انتظار دریافت نمودار...</p>
+
+<div style="width:100%;overflow-x:auto">
+<canvas id="priceChart" height="260"></canvas>
+</div>
+</section>
 <section>
 <h2>🧠 تحلیل تکنیکال</h2>
 <div class="row">
@@ -436,7 +466,107 @@ async function loadArbitrage(){
  }catch(e){}
 
  try{
-  const c=await getJSON("https://api.coinbase.com/v2/prices/"+coin+"-USD/spot");
+  const c=await getJSON("https://api.coinbase.com/v2/prices/"+coin+"-USD/spot");  
+// NOVA LIVE CHART ENGINE
+async function loadChart(){
+ const symbol=document.getElementById("chartCoin").value;
+ const interval=document.getElementById("chartInterval").value;
+ const status=document.getElementById("chartStatus");
+
+ status.textContent="در حال دریافت نمودار...";
+
+ try{
+  const url="https://api.binance.com/api/v3/klines?symbol="+symbol+"&interval="+interval+"&limit=40";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("API Error");
+
+  const data=await response.json();
+  drawCandles(data);
+
+  status.textContent="نمودار با موفقیت به‌روزرسانی شد.";
+ }catch(error){
+  status.textContent="خطا در دریافت نمودار؛ دوباره تلاش کن.";
+ }
+}
+
+function drawCandles(data){
+ const canvas=document.getElementById("priceChart");
+ const ctx=canvas.getContext("2d");
+ const width=canvas.clientWidth;
+ const height=260;
+ const ratio=window.devicePixelRatio||1;
+
+ canvas.width=width*ratio;
+ canvas.height=height*ratio;
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.clearRect(0,0,width,height);
+
+ const candles=data.map(c=>({
+  open:+c[1],high:+c[2],low:+c[3],close:+c[4]
+ }));
+
+ const max=Math.max(...candles.map(c=>c.high));
+ const min=Math.min(...candles.map(c=>c.low));
+ const range=max-min||1;
+ const pad=25;
+ const chartHeight=height-2*pad;
+ const gap=width/candles.length;
+ const candleWidth=Math.max(3,Math.min(10,gap*.55));
+
+ const y=p=>pad+(max-p)/range*chartHeight;
+
+ ctx.font="11px Arial";
+ ctx.fillStyle="#9aabc2";
+ ctx.strokeStyle="#28364b";
+
+ for(let i=0;i<=4;i++){
+  const yy=pad+i*chartHeight/4;
+  ctx.beginPath();
+  ctx.moveTo(0,yy);
+  ctx.lineTo(width,yy);
+  ctx.stroke();
+  ctx.fillText((max-i*range/4).toFixed(2),5,yy-3);
+ }
+
+ candles.forEach((c,i)=>{
+  const x=i*gap+gap/2;
+  const color=c.close>=c.open?"#16c784":"#ea3943";
+
+  ctx.strokeStyle=color;
+  ctx.fillStyle=color;
+
+  ctx.beginPath();
+  ctx.moveTo(x,y(c.high));
+  ctx.lineTo(x,y(c.low));
+  ctx.stroke();
+
+  const top=Math.min(y(c.open),y(c.close));
+  const bottom=Math.max(y(c.open),y(c.close));
+
+  ctx.fillRect(x-candleWidth/2,top,candleWidth,Math.max(2,bottom-top));
+ });
+
+ const last=candles[candles.length-1];
+ ctx.fillStyle="#f0b90b";
+ ctx.font="bold 12px Arial";
+ ctx.fillText("آخرین قیمت: "+last.close.toFixed(2),width-145,15);
+}
+
+let novaChartTimer=null;
+
+function startChartUpdates(){
+ loadChart();
+ if(novaChartTimer)clearInterval(novaChartTimer);
+ novaChartTimer=setInterval(loadChart,60000);
+}
+
+document.getElementById("chartCoin").addEventListener("change",loadChart);
+document.getElementById("chartInterval").addEventListener("change",loadChart);
+startChartUpdates();
+window.addEventListener("resize",loadChart);
+
+// END NOVA LIVE CHART
+  
   results.push({name:"Coinbase",price:Number(c.data.amount),unit:"USD"});
  }catch(e){}
 
