@@ -1,86 +1,383 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <title>NOVA CRYPTO AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#0b1020;color:#eef2ff;font-family:Tahoma,Arial,sans-serif}
-main{max-width:760px;margin:auto}
-h1{font-size:27px;color:#8da2ff}
-.sub{color:#aab4d0;margin-bottom:22px}
-.panel{background:#151d33;border:1px solid #293653;border-radius:16px;padding:17px;margin:14px 0}
-h2{font-size:18px;margin-top:0}
-.coin{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #293653}
-.price{font-weight:bold;direction:ltr}
+body{margin:0;padding:15px;background:#0b1020;color:#eef2ff;font-family:Tahoma,Arial,sans-serif}
+main{max-width:900px;margin:auto}
+h1{color:#8da2ff}
+.sub,.muted,.small{color:#9ba8c7}
+.small{font-size:12px}
+.panel{background:#151d33;border:1px solid #293653;border-radius:15px;padding:16px;margin:14px 0}
+h2{font-size:18px}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #354568;background:#0b1020;color:white;font-size:15px;margin:8px 0}
+button{border:0;border-radius:9px;padding:11px 15px;background:#6478ff;color:white;font-weight:bold;margin:5px;cursor:pointer}
+.buy{background:#16885b}
+.sell{background:#b94a55}
+.coin{padding:13px 0;border-bottom:1px solid #293653}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.price{direction:ltr;font-weight:bold}
 .up{color:#53d69a}
 .down{color:#ff8585}
-.muted{color:#9ba8c7;font-size:13px}
-button{border:0;border-radius:10px;padding:12px 18px;background:#6478ff;color:white;font-weight:bold;font-size:15px;margin-top:12px}
-.notice{line-height:2;color:#c5cee5;font-size:14px}
+.metric{background:#10182b;border-radius:9px;padding:12px;flex:1;min-width:120px;margin:4px}
+.metric small{display:block;color:#9ba8c7;margin-bottom:8px}
+.metric strong{direction:ltr;display:block}
+.notice{line-height:2;color:#c5cee5;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px 5px;border-bottom:1px solid #293653;text-align:right}
+.error{color:#ff8585}
+.good{color:#53d69a}
 </style>
 </head>
 <body>
 <main>
+
 <h1>NOVA CRYPTO AI</h1>
-<div class="sub">دستیار هوشمند تحلیل بازار ارز دیجیتال</div>
+<div class="sub">دستیار هوشمند تحلیل و معاملات آزمایشی ارز دیجیتال</div>
 
 <section class="panel">
-<h2>قیمت لحظه‌ای بازار</h2>
-<div id="market" class="muted">در حال دریافت اطلاعات...</div>
+<h2>وضعیت بازار</h2>
+<div id="status" class="muted">در حال دریافت اطلاعات...</div>
+<div class="row">
 <button onclick="loadMarket()">به‌روزرسانی بازار</button>
+<span id="updated" class="small"></span>
+</div>
 </section>
 
 <section class="panel">
-<h2>وضعیت ایجنت</h2>
-<p class="notice">
-نسخه آزمایشی NOVA فعال است.
-در این مرحله فقط اطلاعات عمومی بازار را دریافت می‌کنیم.
-هیچ خریدوفروش واقعی انجام نمی‌شود.
-</p>
-<div id="updated" class="muted">منتظر دریافت اطلاعات</div>
+<h2>حساب آزمایشی NOVA</h2>
+<p class="notice">سرمایه اولیه فرضی: ۱۰۰ دلار | کارمزد فرضی هر معامله: ۰٫۱٪</p>
+<div class="row">
+<div class="metric">
+<small>موجودی نقدی</small>
+<strong id="cash">$100</strong>
+</div>
+<div class="metric">
+<small>ارزش دارایی‌ها</small>
+<strong id="holdings">$0</strong>
+</div>
+<div class="metric">
+<small>ارزش کل حساب</small>
+<strong id="total">$100</strong>
+</div>
+<div class="metric">
+<small>سود و زیان کل</small>
+<strong id="profit">$0</strong>
+</div>
+</div>
+<button onclick="resetAccount()">شروع دوباره حساب آزمایشی</button>
 </section>
 
 <section class="panel">
-<h2>برنامه توسعه</h2>
+<h2>۵۰ ارز برتر</h2>
+<input id="search" placeholder="جست‌وجوی ارز، مانند BTC یا ETH" oninput="renderCoins()">
+<div id="coins" class="muted">در حال دریافت...</div>
+</section>
+
+<section class="panel">
+<h2>خرید و فروش آزمایشی</h2>
+<div class="notice">ارز انتخاب‌شده: <strong id="selected">BTCUSDT</strong></div>
+<div class="notice">قیمت فعلی: <strong id="tradePrice">در انتظار دریافت</strong></div>
+<label>مقدار ارز برای معامله:</label>
+<input id="quantity" type="number" min="0" step="any" placeholder="مثلاً 0.001">
+<div class="row">
+<button class="buy" onclick="trade('buy')">خرید آزمایشی</button>
+<button class="sell" onclick="trade('sell')">فروش آزمایشی</button>
+</div>
+<div id="message" class="notice">برای شروع، یک ارز را از فهرست انتخاب کن.</div>
+</section>
+
+<section class="panel">
+<h2>دارایی‌های من</h2>
+<div id="portfolio" class="muted">هنوز دارایی آزمایشی نداری.</div>
+</section>
+
+<section class="panel">
+<h2>تاریخچه معاملات</h2>
+<div id="history" class="muted">هنوز معامله‌ای ثبت نشده است.</div>
+</section>
+
+<section class="panel">
 <p class="notice">
-۱. نمایش قیمت بیت‌کوین و اتریوم<br>
-۲. تحلیل روند بازار<br>
-۳. معاملات آزمایشی با پول فرضی<br>
-۴. مدیریت ریسک و بررسی عملکرد<br>
-۵. اتصال واقعی فقط با اجازه صریح کاربر
+این نسخه فقط شبیه‌ساز است. سفارش‌ها واقعی نیستند و هیچ پولی به صرافی ارسال نمی‌شود. اطلاعات حساب آزمایشی در حافظه مرورگر همین دستگاه ذخیره می‌شود.
 </p>
 </section>
+
 </main>
 
 <script>
-async function loadMarket(){
-const box=document.getElementById("market");
-box.textContent="در حال دریافت اطلاعات بازار...";
+const API="https://data-api.binance.vision/api/v3";
+const FEE=0.001;
+const START=100;
+
+let allCoins=[];
+let selectedSymbol="BTCUSDT";
+
+function newAccount(){
+return {cash:START,assets:{},history:[]};
+}
+
+function loadAccount(){
 try{
-const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum&price_change_percentage=24h";
-const response=await fetch(url);
-if(!response.ok)throw new Error("Market unavailable");
-const data=await response.json();
-box.innerHTML=data.map(c=>`
+const saved=localStorage.getItem("novaPaperAccount");
+if(saved){
+const parsed=JSON.parse(saved);
+if(typeof parsed.cash==="number" && parsed.assets && Array.isArray(parsed.history)){
+return parsed;
+}
+}
+}catch(e){}
+return newAccount();
+}
+
+let account=loadAccount();
+
+function saveAccount(){
+localStorage.setItem("novaPaperAccount",JSON.stringify(account));
+}
+
+async function api(path){
+const response=await fetch(API+path);
+if(!response.ok)throw new Error("Market data unavailable");
+return response.json();
+}
+
+function money(value){
+return "$"+Number(value).toLocaleString("en-US",{maximumFractionDigits:4});
+}
+
+function currentPrice(symbol){
+const coin=allCoins.find(c=>c.symbol===symbol);
+return coin ? coin.price : 0;
+}
+
+async function loadMarket(){
+document.getElementById("status").textContent="در حال دریافت بازار...";
+try{
+const [info,tickers]=await Promise.all([
+api("/exchangeInfo"),
+api("/ticker/24hr")
+]);
+
+const prices=new Map(tickers.map(t=>[t.symbol,t]));
+
+allCoins=info.symbols
+.filter(s=>s.status==="TRADING" &&
+s.quoteAsset==="USDT" &&
+s.isSpotTradingAllowed!==false)
+.map(s=>{
+const t=prices.get(s.symbol);
+if(!t)return null;
+return {
+symbol:s.symbol,
+base:s.baseAsset,
+price:Number(t.lastPrice),
+change:Number(t.priceChangePercent),
+volume:Number(t.quoteVolume)
+};
+})
+.filter(c=>c && c.price>0)
+.sort((a,b)=>b.volume-a.volume);
+
+document.getElementById("status").textContent=
+"دریافت موفق: "+allCoins.length+" جفت‌ارز فعال با USDT";
+
+document.getElementById("updated").textContent=
+new Date().toLocaleTimeString();
+
+renderCoins();
+updateSelected();
+renderAccount();
+
+}catch(e){
+document.getElementById("status").innerHTML=
+'<span class="error">دریافت بازار ناموفق بود. دوباره تلاش کن.</span>';
+}
+}
+
+function renderCoins(){
+const query=document.getElementById("search").value.trim().toUpperCase();
+const list=allCoins.filter(c=>
+c.base.includes(query)||c.symbol.includes(query)
+).slice(0,50);
+
+const box=document.getElementById("coins");
+
+if(!list.length){
+box.textContent="ارزی پیدا نشد.";
+return;
+}
+
+box.innerHTML=list.map(c=>`
 <div class="coin">
+<div class="row">
 <div>
-<b>${c.name}</b>
-<div class="muted">تغییر ۲۴ ساعت</div>
+<strong>${c.base}</strong>
+<div class="small">${c.symbol}</div>
 </div>
 <div style="text-align:left">
-<div class="price">$${Number(c.current_price).toLocaleString("en-US")}</div>
-<div class="${c.price_change_percentage_24h>=0?"up":"down"}">${Number(c.price_change_percentage_24h).toFixed(2)}%</div>
+<div class="price">${money(c.price)}</div>
+<div class="${c.change>=0?'up':'down'}">${c.change.toFixed(2)}%</div>
 </div>
-</div>`).join("");
-document.getElementById("updated").textContent="آخرین به‌روزرسانی: "+new Date().toLocaleString();
-}catch(error){
-box.textContent="دریافت اطلاعات ناموفق بود. دوباره تلاش کن.";
+</div>
+<button onclick="selectCoin('${c.symbol}')">انتخاب برای معامله</button>
+</div>
+`).join("");
+}
+
+function selectCoin(symbol){
+selectedSymbol=symbol;
+updateSelected();
+document.getElementById("message").textContent=
+"ارز "+symbol+" انتخاب شد. مقدار معامله را وارد کن.";
+}
+
+function updateSelected(){
+document.getElementById("selected").textContent=selectedSymbol;
+const price=currentPrice(selectedSymbol);
+document.getElementById("tradePrice").textContent=
+price ? money(price) : "قیمت موجود نیست";
+}
+
+function trade(type){
+const price=currentPrice(selectedSymbol);
+const quantity=Number(document.getElementById("quantity").value);
+const message=document.getElementById("message");
+
+if(!price){
+message.innerHTML='<span class="error">قیمت این ارز در دسترس نیست.</span>';
+return;
+}
+if(!Number.isFinite(quantity)||quantity<=0){
+message.innerHTML='<span class="error">مقدار معتبر وارد کن.</span>';
+return;
+}
+
+const value=price*quantity;
+const fee=value*FEE;
+
+if(type==="buy"){
+const totalCost=value+fee;
+if(totalCost>account.cash){
+message.innerHTML='<span class="error">موجودی فرضی کافی نیست.</span>';
+return;
+}
+
+const old=account.assets[selectedSymbol] || {quantity:0,cost:0};
+old.quantity+=quantity;
+old.cost+=totalCost;
+account.assets[selectedSymbol]=old;
+account.cash-=totalCost;
+
+}else{
+const old=account.assets[selectedSymbol];
+if(!old || quantity>old.quantity){
+message.innerHTML='<span class="error">مقدار فروش از دارایی موجود بیشتر است.</span>';
+return;
+}
+
+const averageCost=old.cost/old.quantity;
+const proceeds=value-fee;
+old.cost-=averageCost*quantity;
+old.quantity-=quantity;
+account.cash+=proceeds;
+
+if(old.quantity<0.0000000001){
+delete account.assets[selectedSymbol];
 }
 }
+
+account.history.unshift({
+type,
+symbol:selectedSymbol,
+quantity,
+price,
+fee,
+time:new Date().toLocaleString()
+});
+
+account.history=account.history.slice(0,100);
+saveAccount();
+renderAccount();
+
+message.innerHTML='<span class="good">معامله آزمایشی با موفقیت ثبت شد.</span>';
+document.getElementById("quantity").value="";
+}
+
+function renderAccount(){
+let assetValue=0;
+let invested=0;
+
+const rows=[];
+
+for(const [symbol,holding] of Object.entries(account.assets)){
+const price=currentPrice(symbol);
+const value=price*holding.quantity;
+assetValue+=value;
+invested+=holding.cost;
+
+rows.push(`
+<tr>
+<td>${symbol}</td>
+<td>${holding.quantity.toPrecision(6)}</td>
+<td>${money(value)}</td>
+<td>${money(value-holding.cost)}</td>
+</tr>
+`);
+}
+
+const total=account.cash+assetValue;
+const profit=total-START;
+
+document.getElementById("cash").textContent=money(account.cash);
+document.getElementById("holdings").textContent=money(assetValue);
+document.getElementById("total").textContent=money(total);
+
+const profitEl=document.getElementById("profit");
+profitEl.textContent=(profit>=0?"+":"")+money(profit);
+profitEl.className=profit>=0?"good":"error";
+
+document.getElementById("portfolio").innerHTML=rows.length?
+`<table>
+<tr><th>ارز</th><th>مقدار</th><th>ارزش فعلی</th><th>سود/زیان</th></tr>
+${rows.join("")}
+</table>`:"هنوز دارایی آزمایشی نداری.";
+
+document.getElementById("history").innerHTML=account.history.length?
+`<table>
+<tr><th>نوع</th><th>ارز</th><th>مقدار</th><th>قیمت</th><th>کارمزد</th></tr>
+${account.history.map(h=>`
+<tr>
+<td class="${h.type==='buy'?'up':'down'}">${h.type==='buy'?'خرید':'فروش'}</td>
+<td>${h.symbol}</td>
+<td>${h.quantity.toPrecision(5)}</td>
+<td>${money(h.price)}</td>
+<td>${money(h.fee)}</td>
+</tr>
+`).join("")}
+</table>`:"هنوز معامله‌ای ثبت نشده است.";
+}
+
+function resetAccount(){
+if(!confirm("تمام معاملات و دارایی‌های آزمایشی پاک شود و حساب به ۱۰۰ دلار برگردد؟"))return;
+account=newAccount();
+saveAccount();
+renderAccount();
+document.getElementById("message").textContent="حساب آزمایشی از نو آغاز شد.";
+}
+
 loadMarket();
+
+setInterval(()=>{
+if(allCoins.length){
+loadMarket();
+}
+},60000);
 </script>
 </body>
 </html>
